@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ALLiN1 — 多模型对话对比</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var t = localStorage.getItem("mc-theme");
+        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-2: #f0f3fa;
+        --border: #e2e8f4;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #4f46e5;
+        --accent-soft: rgba(79, 70, 229, 0.1);
+        --success: #059669;
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+        --radius: 14px;
+        --radius-sm: 10px;
+        --font: "Noto Sans SC", "DM Sans", system-ui, sans-serif;
+        --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        --main-bg: radial-gradient(1200px 600px at 80% -10%, rgba(99, 102, 241, 0.08), transparent);
+        --top-bar-bg: rgba(255, 255, 255, 0.75);
+        --user-bubble-bg: var(--text);
+        --user-bubble-fg: #ffffff;
+        --body-text: #334155;
+        --col-head-bg: linear-gradient(180deg, #fafbff, #ffffff);
+        --empty-illus-bg: linear-gradient(145deg, #eef2ff, #faf5ff);
+        --modal-foot-bg: #fafbff;
+        --badge-cn-bg: #fef2f2;
+        --badge-cn-fg: #b91c1c;
+        --badge-global-bg: #eff6ff;
+        --badge-global-fg: #1d4ed8;
+        --toast-bg: var(--text);
+        --toast-fg: #ffffff;
+        --btn-new-bg: var(--text);
+        --btn-new-fg: #ffffff;
+        --model-card-selected-bg: linear-gradient(180deg, #f5f3ff, #ffffff);
+      }
+
+      [data-theme="dark"] {
+        --bg: #0b0e14;
+        --surface: #12161f;
+        --surface-2: #1a1f2e;
+        --border: #2a3142;
+        --text: #e8edf7;
+        --muted: #8b95a8;
+        --accent: #8b93ff;
+        --accent-soft: rgba(139, 147, 255, 0.14);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 40px rgba(0, 0, 0, 0.45);
+        --sidebar-bg: linear-gradient(180deg, #12161f 0%, #0f1219 100%);
+        --main-bg: radial-gradient(900px 500px at 75% -5%, rgba(99, 102, 241, 0.12), transparent);
+        --top-bar-bg: rgba(18, 22, 31, 0.82);
+        --user-bubble-bg: linear-gradient(135deg, #6366f1, #7c3aed);
+        --user-bubble-fg: #ffffff;
+        --body-text: #c4cbd9;
+        --col-head-bg: linear-gradient(180deg, #181c28, #12161f);
+        --empty-illus-bg: linear-gradient(145deg, #1e2340, #251830);
+        --modal-foot-bg: #141824;
+        --badge-cn-bg: rgba(239, 68, 68, 0.15);
+        --badge-cn-fg: #fca5a5;
+        --badge-global-bg: rgba(59, 130, 246, 0.15);
+        --badge-global-fg: #93c5fd;
+        --toast-bg: #e8edf7;
+        --toast-fg: #0f172a;
+        --btn-new-bg: linear-gradient(135deg, #6366f1, #7c3aed);
+        --btn-new-fg: #ffffff;
+        --model-card-selected-bg: linear-gradient(180deg, #1e2340, #12161f);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        background: var(--sidebar-bg);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px 18px;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #a855f7);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+      }
+
+      .brand-text h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-text p {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .btn-new {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        background: var(--btn-new-bg);
+        color: var(--btn-new-fg);
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+
+      .btn-new:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
+      }
+
+      [data-theme="dark"] .btn-new:hover {
+        box-shadow: 0 8px 28px rgba(99, 102, 241, 0.35);
+      }
+
+      .section-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin: 22px 10px 10px;
+      }
+
+      .chat-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .chat-item {
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        color: var(--text);
+        text-align: left;
+        border: 1px solid transparent;
+        transition: background 0.15s, border-color 0.15s;
+      }
+
+      .chat-item:hover {
+        background: var(--surface-2);
+      }
+
+      .chat-item.active {
+        background: var(--accent-soft);
+        border-color: rgba(79, 70, 229, 0.25);
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .sidebar-footer {
+        padding: 12px 8px 0;
+        border-top: 1px solid var(--border);
+        margin-top: 12px;
+      }
+
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .user-meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .user-meta strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .user-meta span {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+        margin-top: 2px;
+      }
+
+      .user-meta .quota {
+        margin-top: 4px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Main */
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--main-bg), var(--bg);
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--border);
+        background: var(--top-bar-bg);
+        backdrop-filter: blur(12px);
+      }
+
+      .session-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .session-sub {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .slot-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        width: 100%;
+      }
+
+      .slot-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .model-pick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+      }
+
+      .model-filter-row {
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .model-filter-select {
+        min-width: 132px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 28px 8px 12px;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .model-filter-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+
+      .model-search-input {
+        flex: 1;
+        min-width: 180px;
+        max-width: 320px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--text);
+        padding: 8px 12px;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .model-search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+
+      @media (max-width: 860px) {
+        .model-filter-row {
+          flex-wrap: wrap;
+        }
+
+        .model-filter-select {
+          min-width: 0;
+          width: calc(50% - 4px);
+        }
+
+        .model-search-input {
+          max-width: 100%;
+          width: 100%;
+        }
+      }
+
+      .picker-empty {
+        grid-column: 1 / -1;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 1200px) {
+        .model-pick-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 860px) {
+        .model-pick-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .picker-item {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        padding: 8px 10px;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+
+      .picker-item:hover {
+        border-color: rgba(79, 70, 229, 0.35);
+      }
+
+      .picker-item.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .picker-item input {
+        margin-top: 2px;
+        accent-color: var(--accent);
+      }
+
+      .picker-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        line-height: 1.35;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .picker-meta {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .model-slot {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px 6px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 12px;
+        font-weight: 500;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .model-slot:hover {
+        border-color: rgba(79, 70, 229, 0.35);
+        box-shadow: var(--shadow);
+      }
+
+      .model-slot .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .model-slot .dot.cn {
+        background: #ef4444;
+      }
+
+      .model-slot .dot.global {
+        background: #3b82f6;
+      }
+
+      .model-slot .chev {
+        opacity: 0.5;
+        font-size: 10px;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .content {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 0 24px 24px;
+        min-height: 0;
+      }
+
+      /* 无对话：主区垂直居中，输入框 + 模型槽位为一组 */
+      #mainContent:not(.is-chatting) {
+        justify-content: center;
+        align-items: center;
+      }
+
+      #mainContent:not(.is-chatting) .compare-wrap {
+        flex: 0 0 auto;
+        overflow: visible;
+        width: 100%;
+        max-width: 720px;
+      }
+
+      #mainContent:not(.is-chatting) .empty-state {
+        flex: 0 0 auto;
+        padding: 0 8px 20px;
+      }
+
+      /* 有对话：上方滚动，输入区沉底并保持水平居中 */
+      #mainContent.is-chatting {
+        justify-content: flex-start;
+      }
+
+      #mainContent.is-chatting .compare-wrap {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .compare-wrap {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px 24px;
+      }
+
+      .empty-state.hidden {
+        display: none;
+      }
+
+      .empty-illus {
+        width: 120px;
+        height: 120px;
+        border-radius: 28px;
+        background: var(--empty-illus-bg);
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+        font-size: 42px;
+      }
+
+      .empty-state h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .empty-state p {
+        margin: 0;
+        max-width: 420px;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 14px;
+      }
+
+      #mainContent.is-chatting #starterChips {
+        display: none;
+      }
+
+      #mainContent.is-chatting .slot-row {
+        display: none;
+      }
+
+      .chip {
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+      }
+
+      .chip:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Messages + columns */
+      .thread {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 0 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .msg-user {
+        align-self: center;
+        max-width: min(720px, 92%);
+        background: var(--user-bubble-bg);
+        color: var(--user-bubble-fg);
+        padding: 14px 18px;
+        border-radius: 18px 18px 4px 18px;
+        font-size: 14px;
+        line-height: 1.55;
+        box-shadow: var(--shadow);
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+      }
+
+      .compare-grid.cols-1 {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 920px;
+      }
+
+      .compare-grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: none;
+      }
+
+      @media (max-width: 1100px) {
+        .compare-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .col-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 220px;
+        box-shadow: var(--shadow);
+      }
+
+      .col-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        background: var(--col-head-bg);
+      }
+
+      .col-head h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .model-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .model-switch-select {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        padding: 4px 8px;
+        min-width: 150px;
+        max-width: 240px;
+      }
+
+      .model-switch-select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .provider-logo {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        flex-shrink: 0;
+      }
+
+      .provider-logo.qwen {
+        color: #2563eb;
+      }
+      .provider-logo.kimi {
+        color: #0f766e;
+      }
+      .provider-logo.doubao {
+        color: #ea580c;
+      }
+      .provider-logo.deepseek {
+        color: #7c3aed;
+      }
+      .provider-logo.gpt {
+        color: #059669;
+      }
+      .provider-logo.claude {
+        color: #b45309;
+      }
+      .provider-logo.gemini {
+        color: #4f46e5;
+      }
+
+      .badge {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        letter-spacing: 0.02em;
+      }
+
+      .badge.cn {
+        background: var(--badge-cn-bg);
+        color: var(--badge-cn-fg);
+      }
+
+      .badge.global {
+        background: var(--badge-global-bg);
+        color: var(--badge-global-fg);
+      }
+
+      .col-meta {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .head-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .close-col-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .close-col-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .col-body {
+        padding: 14px 16px 16px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--body-text);
+        flex: 1;
+        overflow-y: auto;
+        max-height: 360px;
+      }
+
+      .qa-question {
+        margin-bottom: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        white-space: pre-wrap;
+      }
+
+      .qa-answer {
+        white-space: pre-wrap;
+      }
+
+      .compare-grid.cols-1 .col-card {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+
+      .compare-grid.cols-1 .col-head,
+      .compare-grid.cols-1 .col-actions {
+        display: none;
+      }
+
+      .compare-grid.cols-1 .col-body {
+        max-height: none;
+        overflow: visible;
+        padding: 0 10px 8px;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .compare-grid.cols-1 .qa-question {
+        max-width: 72%;
+        margin-left: auto;
+        margin-bottom: 10px;
+        padding: 4px 2px;
+        background: transparent;
+        color: var(--muted);
+        border: none;
+        border-radius: 0;
+        font-size: 12px;
+      }
+
+      .col-body.streaming::after {
+        content: "▍";
+        display: inline;
+        animation: blink 0.8s step-end infinite;
+        color: var(--accent);
+        margin-left: 2px;
+      }
+
+      .col-body.is-error {
+        color: #dc2626;
+      }
+
+      [data-theme="dark"] .col-body.is-error {
+        color: #f87171;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .col-actions {
+        display: flex;
+        gap: 6px;
+        padding: 0 10px 10px;
+      }
+
+      .mini-btn {
+        flex: 1;
+        padding: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+      }
+
+      .mini-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .composer-dock {
+        width: 100%;
+        max-width: 720px;
+        flex-shrink: 0;
+        margin-top: 0;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      #mainContent.is-chatting .composer-dock {
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        margin-top: 0;
+        max-height: none;
+        overflow: visible;
+        padding-bottom: 4px;
+      }
+
+      .composer {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 10px 12px 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .composer-hint {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 0 4px;
+      }
+
+      .composer-hint span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .composer-hint kbd {
+        font-family: inherit;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+
+      .composer-inner {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+
+      .composer-tools {
+        margin-top: 6px;
+        display: none;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+      }
+
+      .add-model-btn {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+
+      .add-model-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      #mainContent.is-chatting .composer-tools {
+        display: flex;
+      }
+
+      .add-model-panel {
+        display: none;
+        min-width: 280px;
+        max-width: 420px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        padding: 8px;
+        box-shadow: var(--shadow);
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 8px);
+        z-index: 20;
+        max-height: min(46vh, 360px);
+        overflow-y: auto;
+      }
+
+      .add-model-panel.open {
+        display: block;
+      }
+
+      .add-model-group {
+        margin-bottom: 6px;
+      }
+
+      .add-model-group-title {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 4px 4px 6px;
+      }
+
+      .add-model-option {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+
+      .add-model-option:hover {
+        background: var(--surface-2);
+      }
+
+      .add-model-option input {
+        accent-color: var(--accent);
+      }
+
+      .selected-models {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .selected-model-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .selected-model-chip .rm {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        padding: 0;
+      }
+
+      .selected-model-chip .rm:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      textarea {
+        flex: 1;
+        min-height: 44px;
+        max-height: 160px;
+        resize: none;
+        border: none;
+        outline: none;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        padding: 10px 8px;
+        background: transparent;
+        color: var(--text);
+      }
+
+      .form-group {
+        margin-bottom: 14px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 13px;
+        font-family: inherit;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: rgba(79, 70, 229, 0.45);
+      }
+
+      .form-hint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+
+      .form-hint code {
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .preset-chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+      }
+
+      .preset-chip:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .check-row input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+      }
+
+      .modal.wide {
+        width: min(560px, 100%);
+        max-height: min(720px, 92vh);
+      }
+
+      .send-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #7c3aed);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: transform 0.15s, opacity 0.15s;
+      }
+
+      .send-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .send-btn:not(:disabled):hover {
+        transform: scale(1.04);
+      }
+
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(4px);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+
+      .overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      #settingsOverlay {
+        z-index: 110;
+      }
+
+      .modal {
+        width: min(720px, 100%);
+        max-height: min(640px, 90vh);
+        background: var(--surface);
+        border-radius: 20px;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform: translateY(12px);
+        transition: transform 0.2s;
+      }
+
+      .overlay.open .modal {
+        transform: translateY(0);
+      }
+
+      .modal-head {
+        padding: 20px 22px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .modal-head h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .modal-head p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .modal-head code {
+        font-size: 12px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .modal-slot-info {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        padding: 12px 22px 0;
+      }
+
+      .tab {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        border: 1px solid transparent;
+      }
+
+      .tab.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(79, 70, 229, 0.2);
+      }
+
+      .tab:hover:not(.active) {
+        background: var(--surface-2);
+      }
+
+      .modal-body {
+        padding: 14px 22px 22px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .model-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (max-width: 560px) {
+        .model-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .model-card {
+        text-align: left;
+        padding: 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .model-card:hover {
+        border-color: rgba(79, 70, 229, 0.35);
+        box-shadow: var(--shadow);
+      }
+
+      .model-card.selected {
+        border-color: var(--accent);
+        background: var(--model-card-selected-bg);
+      }
+
+      .model-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .model-card-header strong {
+        font-size: 14px;
+      }
+
+      .model-card p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .modal-foot {
+        padding: 12px 22px 18px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        background: var(--modal-foot-bg);
+      }
+
+      .btn-ghost {
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .btn-primary {
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: var(--text);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--toast-bg);
+        color: var(--toast-fg);
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 200;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">妙</div>
+          <div class="brand-text">
+          <h1>ALLiN1</h1>
+            <p>一次提问，三路对照</p>
+          </div>
+        </div>
+        <button type="button" class="btn-new" id="btnNewChat">
+          <span>＋</span> 新建对话
+        </button>
+        <div class="section-label">最近</div>
+        <nav class="chat-list" id="chatList" aria-label="会话列表"></nav>
+        <div class="sidebar-footer">
+          <div class="user-pill">
+            <div class="avatar">AL</div>
+            <div class="user-meta">
+              <strong>李明</strong>
+              <span>ALLiN1 创新实验室</span>
+              <span class="quota">剩余体验次数 200 次</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="top-bar">
+          <div>
+            <p class="session-title" id="sessionTitle">新对话</p>
+            <p class="session-sub" id="sessionSub">选择 3 个模型后输入问题，并排行查看差异</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="icon-btn" id="btnTheme" title="切换亮色 / 暗色" aria-label="切换主题">
+              ◐
+            </button>
+            <button type="button" class="icon-btn" id="btnSettings" title="API 与连接设置" aria-label="设置">⚙</button>
+            <button type="button" class="icon-btn" id="btnSyncScroll" title="同步滚动三列（演示）" aria-pressed="false">
+              ⇅
+            </button>
+            <button type="button" class="icon-btn" id="btnHelp" title="帮助">?</button>
+          </div>
+        </header>
+
+        <div class="content" id="mainContent">
+          <div class="compare-wrap">
+            <div class="empty-state" id="emptyState">
+              <h2>ALLiN1</h2>
+              <p>输入问题并选择模型，即可开始对比。</p>
+            </div>
+            <div class="thread hidden" id="thread" aria-live="polite"></div>
+          </div>
+
+          <div class="composer-dock" id="composerDock">
+            <div class="composer">
+              <div class="composer-inner">
+                <label class="sr-only" for="inputMsg">消息内容</label>
+                <textarea
+                  id="inputMsg"
+                  rows="1"
+                  placeholder="例如：用表格对比「订阅制」与「买断制」SaaS 的优缺点，并给出一个决策框架…"
+                ></textarea>
+                <button type="button" class="send-btn" id="btnSend" aria-label="发送" disabled>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 5l8 7H4l8-7zm0 14V9"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div class="composer-tools">
+                <button type="button" class="add-model-btn" id="btnToggleModelPanel">＋ 添加模型</button>
+                <div id="quickAddModelPanel" class="add-model-panel" aria-label="按服务商勾选模型"></div>
+              </div>
+              <div class="selected-models" id="selectedModelChips" aria-label="已选模型"></div>
+            </div>
+            <div class="slot-row" aria-label="模型选择">
+              <span class="slot-label">对比模型（最多 3 个）</span>
+              <div class="model-filter-row" aria-label="模型筛选">
+                <label class="sr-only" for="regionFilterSelect">区域筛选</label>
+                <select id="regionFilterSelect" class="model-filter-select" aria-label="区域筛选">
+                  <option value="all">全部区域</option>
+                  <option value="cn">国内</option>
+                  <option value="global">国外</option>
+                </select>
+                <label class="sr-only" for="providerFilterSelect">服务商筛选</label>
+                <select id="providerFilterSelect" class="model-filter-select" aria-label="服务商筛选">
+                  <option value="all">全部服务商</option>
+                  <option value="qwen">千问</option>
+                  <option value="kimi">Kimi</option>
+                  <option value="doubao">豆包</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="gpt">GPT</option>
+                  <option value="claude">Claude</option>
+                  <option value="gemini">Gemini</option>
+                </select>
+                <label class="sr-only" for="modelSearchInput">搜索模型名称</label>
+                <input id="modelSearchInput" class="model-search-input" type="search" placeholder="搜索模型名称…" />
+              </div>
+              <div class="model-pick-grid" id="modelPicker"></div>
+            </div>
+            <div class="chips" id="starterChips" aria-label="快捷开始"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="overlay" id="modalOverlay" role="presentation" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        id="modal"
+      >
+        <div class="modal-head">
+          <h2 id="modalTitle">选择模型</h2>
+          <p>国内与海外常见模型均可加入对比槽位；单次最多 3 个。</p>
+          <div class="modal-slot-info" id="modalSlotInfo">正在编辑：槽位 A</div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="cn" role="tab" aria-selected="true">国内</button>
+          <button type="button" class="tab" data-tab="global" role="tab" aria-selected="false">国际</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="modalCancel">取消</button>
+          <button type="button" class="btn-primary" id="modalConfirm">应用到槽位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- Settings: OpenAI-compatible API -->
+    <div class="overlay" id="settingsOverlay" role="presentation" aria-hidden="true">
+      <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" id="settingsModal">
+        <div class="modal-head">
+          <h2 id="settingsTitle">API 连接</h2>
+          <p>
+            使用与 OpenAI 兼容的 <code>/v1/chat/completions</code> 接口。推荐
+            <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer" style="color: var(--accent)"
+              >OpenRouter</a
+            >
+            （一把密钥多模型）或国内
+            <a href="https://siliconflow.cn" target="_blank" rel="noopener noreferrer" style="color: var(--accent)"
+              >硅基流动</a
+            >。密钥仅保存在本机浏览器。若用 <code>file://</code> 打开本页，浏览器可能拦截跨域，请用本地静态服务（如
+            <code>npx serve .</code>）访问。
+          </p>
+        </div>
+        <div class="modal-body" style="padding-top: 8px">
+          <div class="preset-row" id="apiPresets"></div>
+          <label class="check-row">
+            <input type="checkbox" id="apiEnabled" />
+            <span>启用真实 API（关闭则使用本地演示流式输出）</span>
+          </label>
+          <div class="form-group" style="margin-top: 14px">
+            <label for="apiBaseUrl">API Base URL（需含 /v1）</label>
+            <input
+              type="url"
+              class="form-input"
+              id="apiBaseUrl"
+              placeholder="https://openrouter.ai/api/v1"
+              autocomplete="off"
+            />
+            <p class="form-hint">
+              示例：OpenRouter 填 <code>https://openrouter.ai/api/v1</code>；硅基流动填官方文档中的 Base URL。下方「测试连接」默认使用
+              <code>openai/gpt-4o-mini</code>，仅适用于 OpenRouter；其它平台请直接发一条对话验证。
+            </p>
+          </div>
+          <div class="form-group">
+            <label for="apiKey">API Key</label>
+            <input type="password" class="form-input" id="apiKey" placeholder="sk-or-…" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <button type="button" class="btn-ghost" id="btnTestApi" style="width: 100%">测试连接（调用最小请求）</button>
+            <p class="form-hint" id="apiTestResult"></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="settingsCancel">取消</button>
+          <button type="button" class="btn-primary" id="settingsSave">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        /** OpenAI 兼容接口中的 model 字段；默认按 OpenRouter 常见 ID 配置，可在各聚合商后台核对后自行调整映射 */
+        const MODELS = {
+          cn: [
+            {
+              id: "qwen-turbo",
+              name: "通义千问 Turbo",
+              desc: "中文场景均衡，响应快，适合日常写作与摘要。",
+              apiModel: "qwen/qwen-2.5-72b-instruct",
+            },
+            {
+              id: "deepseek-v3",
+              name: "DeepSeek V3",
+              desc: "推理与代码表现突出，长上下文友好。",
+              apiModel: "deepseek/deepseek-chat",
+              provider: "deepseek",
+            },
+            {
+              id: "doubao-1-5-pro",
+              name: "豆包 1.5 Pro",
+              desc: "字节系通用模型，中文对话与创作表现稳定。",
+              apiModel: "volcengine/doubao-1.5-pro-32k",
+              provider: "doubao",
+            },
+            {
+              id: "glm-4",
+              name: "智谱 GLM-4",
+              desc: "工具调用与结构化输出稳定。",
+              apiModel: "zhipuai/glm-4-9b-chat",
+            },
+            {
+              id: "moonshot-v1",
+              name: "Kimi（Moonshot）",
+              desc: "长文档阅读与信息抽取体验好。",
+              apiModel: "moonshotai/kimi-k2-0905-preview",
+              provider: "kimi",
+            },
+          ],
+          global: [
+            {
+              id: "gpt-4-1",
+              name: "GPT-4.1",
+              desc: "通用能力强，指令遵循与多步任务表现稳定。",
+              apiModel: "openai/gpt-4o-mini",
+              provider: "gpt",
+            },
+            {
+              id: "gpt-4o",
+              name: "GPT-4o",
+              desc: "多模态能力强，综合推理和对话表现均衡。",
+              apiModel: "openai/gpt-4o",
+              provider: "gpt",
+            },
+            {
+              id: "gpt-4-1-mini",
+              name: "GPT-4.1 mini",
+              desc: "速度和成本更优，适合高并发轻量场景。",
+              apiModel: "openai/gpt-4.1-mini",
+              provider: "gpt",
+            },
+            {
+              id: "claude-3-5-sonnet",
+              name: "Claude 3.5 Sonnet",
+              desc: "长文组织与语气自然度佳，适合改写与润色。",
+              apiModel: "anthropic/claude-3.5-sonnet",
+              provider: "claude",
+            },
+            {
+              id: "claude-3-7-sonnet",
+              name: "Claude 3.7 Sonnet",
+              desc: "推理与代码理解进一步增强，复杂任务表现稳定。",
+              apiModel: "anthropic/claude-3.7-sonnet",
+              provider: "claude",
+            },
+            {
+              id: "gemini-2-flash",
+              name: "Gemini 2.0 Flash",
+              desc: "速度快，多模态与检索场景性价比高。",
+              apiModel: "google/gemini-2.0-flash-001",
+              provider: "gemini",
+            },
+            {
+              id: "gemini-2-5-pro",
+              name: "Gemini 2.5 Pro",
+              desc: "复杂推理与长上下文能力更强。",
+              apiModel: "google/gemini-2.5-pro-preview",
+              provider: "gemini",
+            },
+            {
+              id: "llama-3-3-70b",
+              name: "Llama 3.3 70B",
+              desc: "开放权重生态，适合作为对照基线。",
+              apiModel: "meta-llama/llama-3.3-70b-instruct",
+            },
+          ],
+        };
+
+        const DEFAULT_SLOTS = [
+          { region: "cn", model: MODELS.cn[0] },
+          { region: "global", model: MODELS.global[0] },
+          { region: "global", model: MODELS.global[1] },
+        ];
+
+        let slotState = DEFAULT_SLOTS.map((s) => ({
+          region: s.region,
+          model: { ...s.model },
+        }));
+        const allModels = [
+          ...MODELS.cn.map((m) => ({ region: "cn", model: m })),
+          ...MODELS.global.map((m) => ({ region: "global", model: m })),
+        ];
+        const PROVIDER_LABELS = {
+          qwen: "千问",
+          kimi: "Kimi",
+          doubao: "豆包",
+          deepseek: "DeepSeek",
+          gpt: "GPT",
+          claude: "Claude",
+          gemini: "Gemini",
+        };
+        const PROVIDER_LOGO_TEXT = {
+          qwen: "QW",
+          kimi: "KM",
+          doubao: "DB",
+          deepseek: "DS",
+          gpt: "AI",
+          claude: "CL",
+          gemini: "GM",
+        };
+        const REGION_LABELS = {
+          cn: "国内",
+          global: "国外",
+        };
+        let selectedModelIds = DEFAULT_SLOTS.map((s) => s.model.id);
+        const modelFilterState = {
+          region: "all",
+          provider: "all",
+          keyword: "",
+        };
+        let editingChatId = null;
+        let chatCounter = 0;
+
+        const chats = new Map();
+
+        const SETTINGS_KEY = "mc-api-settings";
+
+        const el = {
+          mainContent: document.getElementById("mainContent"),
+          empty: document.getElementById("emptyState"),
+          thread: document.getElementById("thread"),
+          input: document.getElementById("inputMsg"),
+          btnSend: document.getElementById("btnSend"),
+          modelPicker: document.getElementById("modelPicker"),
+          toast: document.getElementById("toast"),
+          chatList: document.getElementById("chatList"),
+          sessionTitle: document.getElementById("sessionTitle"),
+          sessionSub: document.getElementById("sessionSub"),
+          starterChips: document.getElementById("starterChips"),
+          btnNewChat: document.getElementById("btnNewChat"),
+          btnSyncScroll: document.getElementById("btnSyncScroll"),
+          btnHelp: document.getElementById("btnHelp"),
+          btnTheme: document.getElementById("btnTheme"),
+          btnSettings: document.getElementById("btnSettings"),
+          settingsOverlay: document.getElementById("settingsOverlay"),
+          apiEnabled: document.getElementById("apiEnabled"),
+          apiBaseUrl: document.getElementById("apiBaseUrl"),
+          apiKey: document.getElementById("apiKey"),
+          settingsCancel: document.getElementById("settingsCancel"),
+          settingsSave: document.getElementById("settingsSave"),
+          btnTestApi: document.getElementById("btnTestApi"),
+          apiTestResult: document.getElementById("apiTestResult"),
+          apiPresets: document.getElementById("apiPresets"),
+          regionFilterSelect: document.getElementById("regionFilterSelect"),
+          providerFilterSelect: document.getElementById("providerFilterSelect"),
+          modelSearchInput: document.getElementById("modelSearchInput"),
+          selectedModelChips: document.getElementById("selectedModelChips"),
+          btnToggleModelPanel: document.getElementById("btnToggleModelPanel"),
+          quickAddModelPanel: document.getElementById("quickAddModelPanel"),
+        };
+
+        function defaultSettings() {
+          return {
+            enabled: false,
+            baseUrl: "https://openrouter.ai/api/v1",
+            apiKey: "",
+          };
+        }
+
+        function loadSettings() {
+          try {
+            const raw = localStorage.getItem(SETTINGS_KEY);
+            if (!raw) return defaultSettings();
+            return { ...defaultSettings(), ...JSON.parse(raw) };
+          } catch {
+            return defaultSettings();
+          }
+        }
+
+        function saveSettings(s) {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+        }
+
+        function normalizeBaseUrl(u) {
+          if (!u || typeof u !== "string") return "";
+          return u.replace(/\/+$/, "");
+        }
+
+        function shouldUseApi() {
+          const s = loadSettings();
+          return !!(s.enabled && s.apiKey && s.apiKey.trim() && normalizeBaseUrl(s.baseUrl));
+        }
+
+        function formatApiError(err) {
+          const msg = err && err.message ? String(err.message) : String(err);
+          let out = "请求失败：\n" + msg;
+          if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+            out +=
+              "\n\n若控制台提示 CORS：说明该 API 未允许浏览器直连，请改用支持 CORS 的网关（如 OpenRouter），或由后端转发。";
+          }
+          return out;
+        }
+
+        function updateThemeIcon() {
+          if (!el.btnTheme) return;
+          el.btnTheme.textContent = document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
+          el.btnTheme.title =
+            document.documentElement.dataset.theme === "dark" ? "切换为亮色" : "切换为暗色";
+        }
+
+        function setTheme(mode) {
+          const next = mode === "dark" ? "dark" : "light";
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem("mc-theme", next);
+          updateThemeIcon();
+        }
+
+        function toggleTheme() {
+          setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+        }
+
+        function openSettings() {
+          const s = loadSettings();
+          el.apiEnabled.checked = !!s.enabled;
+          el.apiBaseUrl.value = s.baseUrl || "";
+          el.apiKey.value = s.apiKey || "";
+          el.apiTestResult.textContent = "";
+          el.settingsOverlay.classList.add("open");
+          el.settingsOverlay.setAttribute("aria-hidden", "false");
+          setTimeout(() => el.apiKey.focus(), 50);
+        }
+
+        function closeSettings() {
+          el.settingsOverlay.classList.remove("open");
+          el.settingsOverlay.setAttribute("aria-hidden", "true");
+        }
+
+        function applySettingsFromForm() {
+          saveSettings({
+            enabled: el.apiEnabled.checked,
+            baseUrl: el.apiBaseUrl.value.trim(),
+            apiKey: el.apiKey.value,
+          });
+          showToast(shouldUseApi() ? "已启用真实 API" : "已保存（当前为演示模式）");
+          updateSessionApiHint();
+        }
+
+        function updateSessionApiHint() {
+          if (shouldUseApi()) {
+            el.sessionSub.textContent = "真实 API 已启用 · 三列将并行请求不同模型";
+          }
+        }
+
+        async function streamOpenAICompatibleChat(bodyEl, options) {
+          const s = loadSettings();
+          const base = normalizeBaseUrl(s.baseUrl);
+          const url = base + "/chat/completions";
+          const model = options.model;
+          const messages = options.messages;
+          const signal = options.signal;
+
+          const headers = {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + s.apiKey.trim(),
+            "HTTP-Referer": window.location.origin || "http://localhost",
+            "X-Title": "ALLiN1",
+          };
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({
+              model: model,
+              messages: messages,
+              stream: true,
+              temperature: 0.7,
+            }),
+            signal: signal,
+          });
+
+          if (!res.ok) {
+            const t = await res.text();
+            throw new Error(t || "HTTP " + res.status);
+          }
+
+          const ctype = res.headers.get("content-type") || "";
+          if (!ctype.includes("text/event-stream") && ctype.includes("application/json")) {
+            const json = await res.json();
+            const text = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+            if (text) {
+              bodyEl.textContent = text;
+            } else {
+              throw new Error(JSON.stringify(json).slice(0, 400));
+            }
+            return;
+          }
+
+          const reader = res.body && res.body.getReader();
+          if (!reader) throw new Error("无法读取响应流");
+
+          const decoder = new TextDecoder();
+          let buffer = "";
+          bodyEl.textContent = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i].trim();
+              if (!line.startsWith("data:")) continue;
+              const data = line.slice(5).trim();
+              if (data === "[DONE]") continue;
+              try {
+                const json = JSON.parse(data);
+                const choice = json.choices && json.choices[0];
+                const delta = choice && (choice.delta && choice.delta.content != null ? choice.delta.content : choice.message && choice.message.content);
+                if (delta) {
+                  bodyEl.textContent += delta;
+                  const card = bodyEl.closest(".col-card");
+                  if (card) {
+                    const b = card.querySelector(".col-body");
+                    b.scrollTop = b.scrollHeight;
+                  }
+                }
+              } catch (_) {
+                /* ignore partial JSON */
+              }
+            }
+          }
+        }
+
+        async function testApiConnection() {
+          el.apiTestResult.textContent = "请求中…";
+          const s = {
+            enabled: true,
+            baseUrl: el.apiBaseUrl.value.trim(),
+            apiKey: el.apiKey.value,
+          };
+          const base = normalizeBaseUrl(s.baseUrl);
+          if (!base || !s.apiKey.trim()) {
+            el.apiTestResult.textContent = "请先填写 Base URL 与 API Key。";
+            return;
+          }
+          const url = base + "/chat/completions";
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + s.apiKey.trim(),
+                "HTTP-Referer": window.location.origin || "http://localhost",
+                "X-Title": "ALLiN1",
+              },
+              body: JSON.stringify({
+                model: "openai/gpt-4o-mini",
+                messages: [{ role: "user", content: "ping" }],
+                max_tokens: 8,
+                stream: false,
+              }),
+            });
+            const text = await res.text();
+            if (!res.ok) {
+              el.apiTestResult.textContent = "失败 " + res.status + "：" + text.slice(0, 280);
+              return;
+            }
+            el.apiTestResult.textContent = "连接成功（" + res.status + "）。若模型名报错，请在聚合商后台核对 ID。";
+          } catch (e) {
+            el.apiTestResult.textContent = formatApiError(e);
+          }
+        }
+
+        function showToast(text) {
+          el.toast.textContent = text;
+          el.toast.classList.add("show");
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2200);
+        }
+
+        function slotLabel(i) {
+          return ["A", "B", "C"][i];
+        }
+
+        function syncSlotStateFromSelection() {
+          slotState = allModels.filter((item) => selectedModelIds.includes(item.model.id)).slice(0, 3);
+        }
+
+        function inferProvider(item) {
+          if (item.model.provider) return item.model.provider;
+          const hay = (item.model.name + " " + (item.model.apiModel || "") + " " + item.model.id).toLowerCase();
+          if (hay.includes("qwen") || hay.includes("千问")) return "qwen";
+          if (hay.includes("moonshot") || hay.includes("kimi")) return "kimi";
+          if (hay.includes("doubao") || hay.includes("豆包")) return "doubao";
+          if (hay.includes("deepseek")) return "deepseek";
+          if (hay.includes("openai") || hay.includes("gpt-")) return "gpt";
+          if (hay.includes("anthropic") || hay.includes("claude")) return "claude";
+          if (hay.includes("google") || hay.includes("gemini")) return "gemini";
+          return "";
+        }
+
+        function findModelById(id) {
+          return allModels.find((item) => item.model.id === id) || null;
+        }
+
+        function renderProviderGroupedOptions(selectedModelId) {
+          return Object.entries(PROVIDER_LABELS)
+            .map(([providerKey, providerLabel]) => {
+              const items = allModels.filter((item) => inferProvider(item) === providerKey);
+              if (!items.length) return "";
+              const options = items
+                .map((item) => {
+                  const selected = item.model.id === selectedModelId ? "selected" : "";
+                  return `<option value="${item.model.id}" ${selected}>${item.model.name}</option>`;
+                })
+                .join("");
+              return `<optgroup label="${providerLabel}">${options}</optgroup>`;
+            })
+            .join("");
+        }
+
+        function renderQuickAddModelPanel() {
+          if (!el.quickAddModelPanel) return;
+          const reachedLimit = selectedModelIds.length >= 3;
+          const groupsHtml = Object.entries(PROVIDER_LABELS)
+            .map(([providerKey, providerLabel]) => {
+              const items = allModels.filter((item) => inferProvider(item) === providerKey);
+              if (!items.length) return "";
+              const options = items
+                .map((item) => {
+                  const checked = selectedModelIds.includes(item.model.id);
+                  const disabled = reachedLimit && !checked ? "disabled" : "";
+                  return `
+                    <label class="add-model-option">
+                      <input type="checkbox" data-quick-model-id="${item.model.id}" ${checked ? "checked" : ""} ${disabled} />
+                      <span>${item.model.name}</span>
+                    </label>
+                  `;
+                })
+                .join("");
+              return `<div class="add-model-group"><div class="add-model-group-title">${providerLabel}</div>${options}</div>`;
+            })
+            .join("");
+          el.quickAddModelPanel.innerHTML = groupsHtml || '<div class="add-model-group-title">暂无可选模型</div>';
+          el.quickAddModelPanel.querySelectorAll("[data-quick-model-id]").forEach((input) => {
+            input.addEventListener("change", (e) => {
+              const id = e.target.dataset.quickModelId;
+              const checked = e.target.checked;
+              if (checked) {
+                if (selectedModelIds.includes(id)) return;
+                if (selectedModelIds.length >= 3) {
+                  e.target.checked = false;
+                  showToast("最多只能选择 3 个模型");
+                  return;
+                }
+                selectedModelIds.push(id);
+              } else {
+                if (selectedModelIds.length <= 1) {
+                  e.target.checked = true;
+                  showToast("至少保留 1 个模型");
+                  return;
+                }
+                selectedModelIds = selectedModelIds.filter((x) => x !== id);
+              }
+              syncSlotStateFromSelection();
+              renderSelectedModelChips();
+              applyFiltersAndRender();
+              renderQuickAddModelPanel();
+            });
+          });
+        }
+
+        function filteredModels() {
+          const keyword = modelFilterState.keyword.trim().toLowerCase();
+          return allModels.filter((item) => {
+            if (modelFilterState.region !== "all" && item.region !== modelFilterState.region) return false;
+            const provider = inferProvider(item);
+            if (!provider) return false;
+            if (modelFilterState.provider !== "all" && provider !== modelFilterState.provider) return false;
+            if (!keyword) return true;
+            const nameHay = (item.model.name + " " + (item.model.apiModel || "") + " " + item.model.id).toLowerCase();
+            return nameHay.includes(keyword);
+          });
+        }
+
+        function countByRegion() {
+          const keyword = modelFilterState.keyword.trim().toLowerCase();
+          const counts = { cn: 0, global: 0 };
+          allModels.forEach((item) => {
+            const provider = inferProvider(item);
+            if (!provider) return;
+            if (modelFilterState.provider !== "all" && provider !== modelFilterState.provider) return;
+            if (keyword) {
+              const nameHay = (item.model.name + " " + (item.model.apiModel || "") + " " + item.model.id).toLowerCase();
+              if (!nameHay.includes(keyword)) return;
+            }
+            counts[item.region] = (counts[item.region] || 0) + 1;
+          });
+          return counts;
+        }
+
+        function countByProvider() {
+          const keyword = modelFilterState.keyword.trim().toLowerCase();
+          const counts = {};
+          allModels.forEach((item) => {
+            const provider = inferProvider(item);
+            if (!provider) return;
+            if (modelFilterState.region !== "all" && item.region !== modelFilterState.region) return;
+            if (keyword) {
+              const nameHay = (item.model.name + " " + (item.model.apiModel || "") + " " + item.model.id).toLowerCase();
+              if (!nameHay.includes(keyword)) return;
+            }
+            counts[provider] = (counts[provider] || 0) + 1;
+          });
+          return counts;
+        }
+
+        function refillSelect(selectEl, options, selectedValue, allLabel) {
+          if (!selectEl) return selectedValue;
+          const prev = selectedValue;
+          selectEl.innerHTML = "";
+          const total = options.reduce((sum, opt) => sum + opt.count, 0);
+          const allOpt = document.createElement("option");
+          allOpt.value = "all";
+          allOpt.textContent = `${allLabel}（${total}）`;
+          selectEl.appendChild(allOpt);
+          options.forEach((opt) => {
+            if (opt.count <= 0) return;
+            const o = document.createElement("option");
+            o.value = opt.value;
+            o.textContent = `${opt.label}（${opt.count}）`;
+            selectEl.appendChild(o);
+          });
+          const canKeep = prev === "all" || options.some((x) => x.value === prev && x.count > 0);
+          const next = canKeep ? prev : "all";
+          selectEl.value = next;
+          return next;
+        }
+
+        function syncDynamicFilterOptions() {
+          const regionCounts = countByRegion();
+          const providerCounts = countByProvider();
+          modelFilterState.region = refillSelect(
+            el.regionFilterSelect,
+            [
+              { value: "cn", label: REGION_LABELS.cn, count: regionCounts.cn || 0 },
+              { value: "global", label: REGION_LABELS.global, count: regionCounts.global || 0 },
+            ],
+            modelFilterState.region,
+            "全部区域"
+          );
+          modelFilterState.provider = refillSelect(
+            el.providerFilterSelect,
+            Object.entries(PROVIDER_LABELS).map(([value, label]) => ({
+              value,
+              label,
+              count: providerCounts[value] || 0,
+            })),
+            modelFilterState.provider,
+            "全部服务商"
+          );
+        }
+
+        function applyFiltersAndRender() {
+          syncDynamicFilterOptions();
+          renderModelPicker();
+        }
+
+        function renderModelPicker() {
+          el.modelPicker.innerHTML = "";
+          const displayModels = filteredModels();
+          if (!displayModels.length) {
+            const empty = document.createElement("div");
+            empty.className = "picker-empty";
+            empty.textContent = "没有匹配的模型，请调整区域 / 服务商 / 搜索词";
+            el.modelPicker.appendChild(empty);
+            return;
+          }
+          displayModels.forEach((item) => {
+            const checked = selectedModelIds.includes(item.model.id);
+            const provider = inferProvider(item);
+            const logoText = PROVIDER_LOGO_TEXT[provider] || "AI";
+            const label = document.createElement("label");
+            label.className = "picker-item" + (checked ? " active" : "");
+            label.innerHTML = `
+              <input type="checkbox" data-model-id="${item.model.id}" ${checked ? "checked" : ""} />
+              <div>
+                <div class="picker-title">
+                  <span class="provider-logo ${provider}">${logoText}</span>
+                  ${item.model.name}
+                </div>
+                <div class="picker-meta">${item.region === "cn" ? "国内" : "国际"} · ${PROVIDER_LABELS[provider] || "其它"} · ${
+              item.model.apiModel || item.model.id
+            }</div>
+              </div>
+            `;
+            const input = label.querySelector("input");
+            input.addEventListener("change", (e) => {
+              const id = e.target.dataset.modelId;
+              const willChecked = e.target.checked;
+              if (willChecked) {
+                if (selectedModelIds.length >= 3) {
+                  e.target.checked = false;
+                  showToast("最多只能勾选 3 个模型");
+                  return;
+                }
+                selectedModelIds.push(id);
+              } else {
+                if (selectedModelIds.length <= 1) {
+                  e.target.checked = true;
+                  showToast("至少保留 1 个模型");
+                  return;
+                }
+                selectedModelIds = selectedModelIds.filter((x) => x !== id);
+              }
+              syncSlotStateFromSelection();
+              renderSelectedModelChips();
+              renderModelPicker();
+            });
+            el.modelPicker.appendChild(label);
+          });
+        }
+
+        function renderSelectedModelChips() {
+          if (!el.selectedModelChips) return;
+          const selectedItems = allModels.filter((item) => selectedModelIds.includes(item.model.id));
+          el.selectedModelChips.innerHTML = "";
+          selectedItems.forEach((item) => {
+            const chip = document.createElement("span");
+            chip.className = "selected-model-chip";
+            chip.innerHTML = `
+              <span>${item.model.name}</span>
+              <button type="button" class="rm" data-remove-model-id="${item.model.id}" aria-label="取消 ${item.model.name}">×</button>
+            `;
+            chip.querySelector(".rm").addEventListener("click", (e) => {
+              const id = e.currentTarget.dataset.removeModelId;
+              if (selectedModelIds.length <= 1) {
+                showToast("至少保留 1 个模型");
+                return;
+              }
+              selectedModelIds = selectedModelIds.filter((x) => x !== id);
+              syncSlotStateFromSelection();
+              renderSelectedModelChips();
+              applyFiltersAndRender();
+            });
+            el.selectedModelChips.appendChild(chip);
+          });
+          if (el.quickAddModelPanel && el.quickAddModelPanel.classList.contains("open")) {
+            renderQuickAddModelPanel();
+          }
+        }
+
+        syncSlotStateFromSelection();
+        renderSelectedModelChips();
+        applyFiltersAndRender();
+
+        if (el.regionFilterSelect) {
+          el.regionFilterSelect.addEventListener("change", (e) => {
+            modelFilterState.region = e.target.value || "all";
+            applyFiltersAndRender();
+          });
+        }
+
+        if (el.providerFilterSelect) {
+          el.providerFilterSelect.addEventListener("change", (e) => {
+            modelFilterState.provider = e.target.value || "all";
+            applyFiltersAndRender();
+          });
+        }
+
+        if (el.modelSearchInput) {
+          el.modelSearchInput.addEventListener("input", (e) => {
+            modelFilterState.keyword = e.target.value || "";
+            applyFiltersAndRender();
+          });
+        }
+
+        if (el.btnToggleModelPanel) {
+          el.btnToggleModelPanel.addEventListener("click", () => {
+            if (!el.quickAddModelPanel) return;
+            const opened = el.quickAddModelPanel.classList.toggle("open");
+            el.btnToggleModelPanel.textContent = opened ? "－ 收起" : "＋ 添加模型";
+            if (opened) {
+              renderQuickAddModelPanel();
+            }
+          });
+        }
+
+        function closeQuickAddPanel() {
+          if (!el.quickAddModelPanel) return;
+          el.quickAddModelPanel.classList.remove("open");
+          if (el.btnToggleModelPanel) {
+            el.btnToggleModelPanel.textContent = "＋ 添加模型";
+          }
+        }
+
+        document.addEventListener("click", (e) => {
+          if (!el.quickAddModelPanel || !el.btnToggleModelPanel) return;
+          if (!el.quickAddModelPanel.classList.contains("open")) return;
+          const t = e.target;
+          if (el.quickAddModelPanel.contains(t) || el.btnToggleModelPanel.contains(t)) return;
+          closeQuickAddPanel();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeQuickAddPanel();
+          }
+        });
+
+        el.input.addEventListener("input", () => {
+          el.btnSend.disabled = !el.input.value.trim();
+        });
+
+        function mockResponses(userText) {
+          return slotState.map((s, idx) => {
+            const head = `【${s.model.name}】\n`;
+            if (idx % 3 === 0) {
+              return (
+                head +
+                `先给结论：围绕你的问题，我建议用「场景—约束—指标」三步拆解。\n\n1）场景：${userText.slice(0, 24)}${
+                  userText.length > 24 ? "…" : ""
+                } 更像是在权衡效率与成本。\n2）约束：时间、预算、合规与团队能力。\n3）指标：用可量化结果（节省时长、错误率、转化）做对比。\n\n若你只选一个方向：优先验证最关键假设，再做小规模试点。`
+              );
+            }
+            if (idx % 3 === 1) {
+              return (
+                head +
+                "我会用表格来对齐思路（示例）：\n\n| 维度 | 方案 A | 方案 B |\n| 风险 | 中 | 低 |\n| 上手成本 | 低 | 中 |\n| 可扩展 | 高 | 中 |\n\n结合你的描述，如果目标是快速上线，选 A；如果更看重长期稳定，选 B。需要我把表格按你的业务字段重排吗？"
+              );
+            }
+            return (
+              head +
+              "我的回答会更偏「写作与结构」：\n\n- 核心观点：把决策拆成「必须满足 / 可以妥协 / 完全放弃」三类。\n- 论证：各举 2 个证据（数据、案例、反例）。\n- 行动：给出 7 天可执行清单。\n\n语气上我会更口语化，方便你直接贴进文档或邮件。"
+            );
+          });
+        }
+
+        function streamInto(elBody, fullText, onDone) {
+          elBody.classList.add("streaming");
+          elBody.textContent = "";
+          let i = 0;
+          const chunk = 2;
+          const timer = setInterval(() => {
+            i += chunk;
+            elBody.textContent = fullText.slice(0, i);
+            const card = elBody.closest(".col-card");
+            if (card) {
+              const body = card.querySelector(".col-body");
+              body.scrollTop = body.scrollHeight;
+            }
+            if (i >= fullText.length) {
+              clearInterval(timer);
+              elBody.classList.remove("streaming");
+              onDone && onDone();
+            }
+          }, 12);
+        }
+
+        function appendCompareRow(userText) {
+          const responses = mockResponses(userText);
+          const grid = document.createElement("div");
+          grid.className = "compare-grid";
+          grid.classList.add(`cols-${Math.max(1, Math.min(3, slotState.length))}`);
+          const useApi = shouldUseApi();
+
+          slotState.forEach((s, idx) => {
+            const card = document.createElement("div");
+            card.className = "col-card";
+            const head = document.createElement("div");
+            head.className = "col-head";
+            function renderHead() {
+              const metaLine =
+                "槽位 " +
+                slotLabel(idx) +
+                (useApi
+                  ? " · 真实 API · " + (s.model.apiModel || s.model.id)
+                  : " · 演示流式");
+              const provider = inferProvider(s);
+              const logoText = PROVIDER_LOGO_TEXT[provider] || "AI";
+              head.innerHTML = `
+                <h3>
+                  <span class="model-switcher">
+                    <span class="provider-logo ${provider}">${logoText}</span>
+                    <select class="model-switch-select" data-slot-index="${idx}" aria-label="切换槽位 ${slotLabel(idx)} 的模型">
+                      ${renderProviderGroupedOptions(s.model.id)}
+                    </select>
+                  </span>
+                  <span class="head-right">
+                    <span class="badge ${s.region === "cn" ? "cn" : "global"}">${s.region === "cn" ? "国内" : "国际"}</span>
+                    <button type="button" class="close-col-btn" data-close-slot="${idx}" aria-label="关闭槽位 ${slotLabel(
+                idx
+              )}">×</button>
+                  </span>
+                </h3>
+                <div class="col-meta">${metaLine}</div>
+              `;
+              const modelSelect = head.querySelector(".model-switch-select");
+              if (modelSelect) {
+                modelSelect.addEventListener("change", (e) => {
+                  const next = findModelById(e.target.value);
+                  if (!next) return;
+                  s.region = next.region;
+                  s.model = { ...next.model };
+                  slotState[idx] = { region: next.region, model: { ...next.model } };
+                  selectedModelIds[idx] = next.model.id;
+                  renderSelectedModelChips();
+                  renderHead();
+                  showToast(`槽位 ${slotLabel(idx)} 已切换到 ${next.model.name}`);
+                });
+              }
+              const closeBtn = head.querySelector(".close-col-btn");
+              if (closeBtn) {
+                closeBtn.addEventListener("click", () => {
+                  if (slotState.length <= 1) {
+                    showToast("至少保留 1 个模型输出框");
+                    return;
+                  }
+                  slotState.splice(idx, 1);
+                  selectedModelIds.splice(idx, 1);
+                  renderSelectedModelChips();
+                  showToast(`已关闭槽位 ${slotLabel(idx)}`);
+                  const latestGrid = head.closest(".compare-grid");
+                  if (latestGrid) {
+                    latestGrid.className = "compare-grid";
+                    latestGrid.classList.add(`cols-${Math.max(1, Math.min(3, slotState.length))}`);
+                    latestGrid.remove();
+                    appendCompareRow(userText);
+                  }
+                });
+              }
+            }
+            renderHead();
+            const body = document.createElement("div");
+            body.className = "col-body";
+            const q = document.createElement("div");
+            q.className = "qa-question";
+            q.textContent = "你的问题：\n" + userText;
+            const answer = document.createElement("div");
+            answer.className = "qa-answer";
+            body.appendChild(q);
+            body.appendChild(answer);
+            const actions = document.createElement("div");
+            actions.className = "col-actions";
+            actions.innerHTML = `
+              <button type="button" class="mini-btn" data-copy>复制</button>
+              <button type="button" class="mini-btn" data-retry>重试</button>
+            `;
+            card.appendChild(head);
+            card.appendChild(body);
+            card.appendChild(actions);
+            grid.appendChild(card);
+
+            function runDemo() {
+              body.classList.remove("is-error");
+              streamInto(answer, responses[idx], () => showToast(`${s.model.name} 已重新生成`));
+            }
+
+            async function runApi() {
+              body.classList.remove("is-error");
+              answer.classList.add("streaming");
+              answer.textContent = "";
+              try {
+                await streamOpenAICompatibleChat(answer, {
+                  model: s.model.apiModel || s.model.id,
+                  messages: [{ role: "user", content: userText }],
+                });
+              } catch (e) {
+                body.classList.add("is-error");
+                answer.textContent = formatApiError(e);
+              } finally {
+                answer.classList.remove("streaming");
+              }
+            }
+
+            actions.querySelector("[data-copy]").addEventListener("click", () => {
+              navigator.clipboard.writeText(body.textContent || "");
+              showToast("已复制该列内容");
+            });
+            actions.querySelector("[data-retry]").addEventListener("click", () => {
+              if (shouldUseApi()) runApi();
+              else runDemo();
+            });
+
+            if (useApi) {
+              setTimeout(() => runApi(), idx * 120);
+            } else {
+              setTimeout(() => runDemo(), idx * 180);
+            }
+          });
+
+          el.thread.appendChild(grid);
+          el.thread.scrollTop = el.thread.scrollHeight;
+        }
+
+        function sendMessage() {
+          const text = el.input.value.trim();
+          if (!text) return;
+          el.mainContent.classList.add("is-chatting");
+          el.empty.classList.add("hidden");
+          el.thread.classList.remove("hidden");
+          if (el.quickAddModelPanel) {
+            closeQuickAddPanel();
+          }
+          const grids = el.thread.querySelectorAll(".compare-grid");
+          const latestGrid = grids.length ? grids[grids.length - 1] : null;
+          if (latestGrid) {
+            latestGrid.remove();
+          }
+          appendCompareRow(text);
+          el.input.value = "";
+          el.btnSend.disabled = true;
+          el.input.style.height = "auto";
+
+          if (editingChatId && chats.has(editingChatId)) {
+            const item = chats.get(editingChatId);
+            item.title = text.slice(0, 18) + (text.length > 18 ? "…" : "");
+            item.preview = text;
+            renderChatList();
+          } else {
+            chatCounter += 1;
+            const id = "c" + chatCounter;
+            editingChatId = id;
+            chats.set(id, { title: text.slice(0, 18) + (text.length > 18 ? "…" : ""), preview: text });
+            renderChatList();
+          }
+          el.sessionTitle.textContent = chats.get(editingChatId)?.title || "新对话";
+          el.sessionSub.textContent = shouldUseApi()
+            ? "三列结果已生成（真实 API）· 可在 ⚙ 设置中关闭"
+            : "三列结果已生成 · 可在输入框下方直接勾选更换模型";
+        }
+
+        el.btnSend.addEventListener("click", sendMessage);
+        el.input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+
+        const starters = [
+          "用要点列表解释：新手如何做第一次基金定投",
+          "把下面需求改写成用户故事 + 验收标准（占位即可）",
+          "对比「自建客服」与「外包客服」的优缺点，并给决策建议",
+        ];
+        starters.forEach((t) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = t;
+          b.addEventListener("click", () => {
+            el.input.value = t;
+            el.btnSend.disabled = false;
+            el.input.focus();
+          });
+          el.starterChips.appendChild(b);
+        });
+
+        function renderChatList() {
+          el.chatList.innerHTML = "";
+          Array.from(chats.entries()).forEach(([id, c]) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chat-item" + (id === editingChatId ? " active" : "");
+            btn.textContent = c.title;
+            btn.addEventListener("click", () => {
+              editingChatId = id;
+              renderChatList();
+              el.sessionTitle.textContent = c.title;
+              showToast("演示版：切换会话不恢复历史内容");
+            });
+            el.chatList.appendChild(btn);
+          });
+        }
+
+        el.btnNewChat.addEventListener("click", () => {
+          editingChatId = null;
+          el.mainContent.classList.remove("is-chatting");
+          el.thread.innerHTML = "";
+          el.thread.classList.add("hidden");
+          el.empty.classList.remove("hidden");
+          el.sessionTitle.textContent = "新对话";
+          el.sessionSub.textContent = shouldUseApi()
+            ? "真实 API 已启用 · 三列将并行请求不同模型"
+            : "选择 3 个模型后输入问题，并排行查看差异";
+          renderChatList();
+          showToast("已新建对话");
+        });
+
+        let syncOn = false;
+        el.btnSyncScroll.addEventListener("click", () => {
+          syncOn = !syncOn;
+          el.btnSyncScroll.setAttribute("aria-pressed", syncOn ? "true" : "false");
+          showToast(syncOn ? "同步滚动：开（演示）" : "同步滚动：关");
+        });
+
+        el.btnHelp.addEventListener("click", () => {
+          showToast("可在输入框下方勾选模型（最多 3 个）");
+        });
+
+        el.btnTheme.addEventListener("click", toggleTheme);
+        updateThemeIcon();
+
+        el.btnSettings.addEventListener("click", openSettings);
+        el.settingsCancel.addEventListener("click", closeSettings);
+        el.settingsOverlay.addEventListener("click", function (e) {
+          if (e.target === el.settingsOverlay) closeSettings();
+        });
+        el.settingsSave.addEventListener("click", function () {
+          applySettingsFromForm();
+          closeSettings();
+        });
+        el.btnTestApi.addEventListener("click", testApiConnection);
+
+        [
+          { label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1" },
+          { label: "硅基流动", baseUrl: "https://api.siliconflow.cn/v1" },
+        ].forEach(function (p) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "preset-chip";
+          b.textContent = p.label;
+          b.addEventListener("click", function () {
+            el.apiBaseUrl.value = p.baseUrl;
+            showToast("已填入 " + p.label + " 的 Base URL");
+          });
+          el.apiPresets.appendChild(b);
+        });
+
+        if (shouldUseApi()) updateSessionApiHint();
+
+        document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+            e.preventDefault();
+            openSettings();
+          }
+          if (e.key === "Escape") {
+            if (el.settingsOverlay.classList.contains("open")) {
+              closeSettings();
+              return;
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
